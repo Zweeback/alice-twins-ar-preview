@@ -4,29 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="icon" href="data:,">
-<title>RESISTANCE · MVP-0 · Deck → Nano-Lunge</title>
+<title>RESISTANCE · Stufe 1 · Nano-Kriege</title>
 <style>
 html,body{margin:0;height:100%;background:#05070c;color:#cfe9f2;font:14px/1.4 system-ui,sans-serif;overflow:hidden;touch-action:none}
 #c{position:fixed;inset:0;display:block;width:100%;height:100%}
 #badge{position:fixed;top:12px;left:12px;padding:7px 12px;border:1px solid #ff2a3c;border-left:5px solid #ff2a3c;background:#07090fcc;color:#e8f6ff;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px;box-shadow:0 0 14px #ff2a3c55}
 #badge small{display:block;font-weight:500;letter-spacing:.08em;color:#3fe3ff}
 #stats{position:fixed;top:12px;right:12px;padding:6px 10px;border:1px solid #1d3a4a;background:#05070ccc;font:11px/1.4 ui-monospace,monospace;white-space:pre;color:#7fb8cc}
-#hud{position:fixed;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#hud{position:fixed;right:12px;top:132px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#hud button{padding:7px 10px;font-size:11px}
 button{font:700 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e8f6ff;background:#0a0f18e6;border:1px solid #3fe3ff;padding:10px 14px;cursor:pointer;box-shadow:0 0 10px #3fe3ff44}
 button.cut{border-color:#ff2a3c;box-shadow:0 0 14px #ff2a3c66}
-#hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;opacity:.75;letter-spacing:.04em;text-align:center}
-#table{position:fixed;left:12px;top:70px;min-width:280px;max-width:92vw;background:#05070cee;border:1px solid #ff2a3c;padding:10px 12px;font:12px/1.45 ui-monospace,monospace;display:none}
+#hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;opacity:.75;letter-spacing:.04em;text-align:center;width:max-content;max-width:96vw}
+#table{position:fixed;left:12px;top:132px;z-index:5;min-width:280px;max-width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;background:#05070cf2;border:1px solid #ff2a3c;padding:10px 12px;font:12px/1.45 ui-monospace,monospace;display:none}
 #table h3{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:#ff2a3c;text-transform:uppercase}
 #table table{border-collapse:collapse;width:100%}
 #table td,#table th{border-bottom:1px solid #1d3a4a;padding:3px 6px;text-align:left}
 #table th{color:#3fe3ff;font-weight:600}
+#table td.na{color:#55707c}
+#table td.hot{color:#ff5a6a;font-weight:700}
+#table .tnote{margin-top:6px;color:#7fb8cc}
+#table .tools{display:flex;gap:6px;margin:8px 0 6px}
+#table .tools button{padding:6px 9px;font-size:11px}
+#tablejson{margin:0;max-height:28vh;overflow:auto;padding:6px;border:1px solid #1d3a4a;color:#9fd0de;font-size:11px}
+#vitals{position:fixed;top:62px;left:12px;width:min(340px,calc(100vw - 160px));padding:6px 10px;border:1px solid #1d3a4a;background:#05070ccc;font:11px/1.35 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}
+#vitals .vrow{display:flex;justify-content:space-between;gap:8px}
+#infval{color:#ff5a6a;white-space:nowrap}
+#vitals .bar{height:8px;margin:4px 0;background:#1a0a10;border:1px solid #5a1a24}
+#infbar{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2a3c,#ff7a3c);box-shadow:0 0 10px #ff2a3c;transition:width .2s linear}
+#infbar.crit{animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+#wave{color:#3fe3ff;text-transform:none}
+#mission{position:fixed;left:12px;bottom:44px;width:min(340px,calc(100vw - 24px));padding:10px 12px;border:1px solid #3fe3ff88;border-left:5px solid #3fe3ff;background:#05070cdd;font-size:12px}
+#mission h3{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#3fe3ff}
+#mission p{margin:4px 0}
+#missionstat{color:#ff8a96}
+#agents{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);display:flex;gap:6px}
+#agents button{position:relative;overflow:hidden;min-width:96px;padding:7px 10px 9px;font-size:11px;letter-spacing:.04em;text-transform:none;border-color:var(--c);box-shadow:0 0 8px #0008;text-align:left}
+#agents button b{color:var(--c)}
+#agents button .eff{display:block;font:600 10px ui-monospace,monospace;color:#9cc7d4}
+#agents button.sel{background:#16202e;outline:2px solid var(--c);box-shadow:0 0 16px var(--c)}
+#agents button.locked{opacity:.4}
+#agents button .cd{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--c)}
+#agents button.pulse:not(.ready){opacity:.6}
+#fire{display:none}
+#toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);max-width:min(560px,92vw);padding:7px 12px;border:1px solid #ff2a3c;background:#07090fee;font-size:12px;text-align:center;display:none;z-index:4}
+#report{position:fixed;left:50%;top:22%;transform:translateX(-50%);min-width:min(320px,92vw);max-width:92vw;display:none;border:1px solid #ff2a3c;border-top:4px solid #ff2a3c;background:#05070cf0;padding:10px 14px;font:12px/1.6 ui-monospace,monospace;z-index:4}
+#report h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ff2a3c}
+#report .up{color:#ff7a86}#report .down{color:#7dffb0}#report .neu{color:#7dffb0;margin-top:4px}#report .next{color:#3fe3ff;margin-top:6px}
+#banner{position:fixed;left:0;right:0;top:36%;text-align:center;display:none;pointer-events:none;z-index:3}
+#banner h2{margin:0;font:900 clamp(28px,7vw,54px)/1 system-ui,sans-serif;letter-spacing:.16em;text-shadow:0 0 24px currentColor}
+#banner p{margin:8px 0 0;font-size:14px;color:#cfe9f2;text-shadow:0 0 8px #000}
+.pop{position:fixed;transform:translate(-50%,-50%);font:800 14px ui-monospace,monospace;pointer-events:none;text-shadow:0 0 6px #000,0 0 2px #000;animation:rise .8s ease-out forwards;white-space:nowrap}
+@keyframes rise{to{transform:translate(-50%,-190%);opacity:0}}
+body[data-level=deck] .lung-only,body[data-level=lung] .deck-only{display:none!important}
+@media (max-width:520px){.long{display:none}}
 #joy{position:fixed;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;border:2px solid #3fe3ff88;background:#05070c66;display:none;touch-action:none}
 #knob{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#3fe3ffaa;box-shadow:0 0 12px #3fe3ff}
 #bridge{position:fixed;inset:0;pointer-events:none;opacity:0;background:#000;display:flex;align-items:center;justify-content:center;transition:none}
 #bridge .glyph{font:900 120px/1 serif;color:#ff2a3c;text-shadow:0 0 30px #ff2a3c, 0 0 60px #3fe3ff;letter-spacing:.2em}
 #flash{position:fixed;inset:0;pointer-events:none;background:#dffcff;opacity:0}
 #err{position:fixed;bottom:40px;left:12px;right:12px;color:#ff8080;white-space:pre-wrap;font:12px ui-monospace,monospace}
-@media (pointer:coarse){#joy{display:block}#hint{display:none}}
+@media (pointer:coarse){#joy{display:block}#hint{display:none}
+#fire{display:block;position:fixed;right:20px;bottom:24px;width:98px;height:98px;border-radius:50%;border:2px solid #ff2a3c;font-size:14px;box-shadow:0 0 18px #ff2a3c88;touch-action:none}
+#agents{bottom:156px;width:calc(100vw - 16px);justify-content:center;gap:4px}
+#agents button{min-width:0;flex:1 1 0;padding:6px 5px 8px;font-size:10px}
+#mission{bottom:160px}
+#toast{bottom:226px}}
 </style>
 <script type="importmap">
 { "imports": {
@@ -36,17 +80,25 @@ button.cut{border-color:#ff2a3c;box-shadow:0 0 14px #ff2a3c66}
 } }
 </script>
 </head>
-<body>
+<body data-level="deck">
 <canvas id="c"></canvas>
-<div id="badge">RESISTANCE · MVP-0<small id="levelname">Level 1 · Don-Karnage-Luftschiff · Deck</small></div>
+<div id="badge">RESISTANCE · STUFE 1<small id="levelname">Level 1 · Don-Karnage-Luftschiff · Deck</small></div>
 <div id="stats">…</div>
-<div id="table"><h3>Resistenz-Tabelle (JSON, lebend)</h3><div id="tablebody">lade …</div></div>
+<div id="vitals"><div class="vrow"><span>Infektion<span class="long"> · Körper des Jungen</span></span><b id="infval">0 %</b></div><div class="bar"><i id="infbar"></i></div><div class="vrow" id="wave">…</div></div>
+<div id="mission" class="deck-only"><h3>Auftrag · Nano-Kriege Stufe 1</h3><p>Die Lunge des Jungen ist befallen. Tauche ab und säubere sie in <b>5 Wellen</b>. Jeder Wirkstoff züchtet Resistenz – die Tabelle merkt sich alles.</p><p id="missionstat"></p></div>
+<div id="table"><h3>Resistenz-Tabelle (JSON, lebend)</h3><div id="tablebody">lade …</div><div class="tools"><button id="copyjson" type="button" tabindex="-1">JSON kopieren</button><button id="resettable" type="button" tabindex="-1">Zurücksetzen</button></div><pre id="tablejson"></pre></div>
 <div id="hud">
-  <button id="cut" class="cut">E / Tab · Deck ⇄ Nano</button>
-  <button id="tbl">R · Resistenz-Tabelle</button>
+  <button id="cut" class="cut" type="button" tabindex="-1">E · Abtauchen ⇣ Nano</button>
+  <button id="tbl" type="button" tabindex="-1">R · Resistenz-Tabelle</button>
 </div>
+<div id="agents" class="lung-only"></div>
+<button id="fire" class="lung-only" type="button" tabindex="-1">Feuer</button>
+<div id="toast"></div>
+<div id="report"></div>
+<div id="banner"><h2 id="bannertitle"></h2><p id="bannertext"></p></div>
+<div id="pops"></div>
 <div id="joy"><div id="knob"></div></div>
-<div id="hint">WASD / Pfeile = laufen · Maus ziehen = Kamera · E oder Tab = harter Cut · R = Resistenz-Tabelle</div>
+<div id="hint">WASD = laufen · Maus ziehen = Kamera · Leertaste = feuern (Auto-Ziel) · 1–3 = Wirkstoff · Q = Fieber-Puls · E/Tab = harter Cut · R = Tabelle</div>
 <div id="bridge"><div class="glyph" id="glyph">ᚱ ᛟ ᛗ</div></div>
 <div id="flash"></div>
 <div id="err"></div>
